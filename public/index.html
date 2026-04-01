@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资产盘点管理</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#ededea;
+  --t:#1a1a18;--t2:#6b6a65;--t3:#9b9a94;
+  --bd:rgba(0,0,0,0.1);--bd2:rgba(0,0,0,0.2);
+  --r:8px;--rl:12px;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --teal:#0F6E56;--teal-bg:#E1F5EE;
+  --gray-bg:#F1EFE8;--gray:#5F5E5A;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#232320;--bg3:#2c2c28;
+  --t:#e8e6de;--t2:#9b9a94;--t3:#6b6a65;
+  --bd:rgba(255,255,255,0.09);--bd2:rgba(255,255,255,0.18);
+  --blue:#85B7EB;--blue-bg:#0C2A4A;
+  --red:#F09595;--red-bg:#3A1212;
+  --amber:#EF9F27;--amber-bg:#2E1800;
+  --green:#97C459;--green-bg:#0E2204;
+  --purple:#AFA9EC;--purple-bg:#1A1640;
+  --teal:#5DCAA5;--teal-bg:#041E16;
+  --gray-bg:#2A2A26;--gray:#B4B2A9;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--t);background:var(--bg);height:100vh;overflow:hidden}
+
+/* ── Login ── */
+#login{display:flex;align-items:center;justify-content:center;height:100vh;background:var(--bg2)}
+.lbox{background:var(--bg);border:0.5px solid var(--bd2);border-radius:var(--rl);padding:32px;width:320px}
+.lbox h1{font-size:18px;font-weight:500;margin-bottom:4px}
+.lbox p{font-size:12px;color:var(--t2);margin-bottom:24px}
+.lerr{font-size:12px;color:var(--red);min-height:18px;margin-top:6px}
+
+/* ── Layout ── */
+#app{display:none;height:100vh;flex-direction:column}
+.topnav{height:44px;border-bottom:0.5px solid var(--bd);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.brand{font-size:14px;font-weight:500;margin-right:6px}
+.tabs{display:flex;gap:2px;flex:1}
+.tab{padding:5px 11px;border-radius:var(--r);font-size:12px;cursor:pointer;color:var(--t2);border:none;background:none}
+.tab:hover{background:var(--bg2);color:var(--t)}
+.tab.on{background:var(--bg3);color:var(--t);font-weight:500}
+.nav-user{font-size:12px;color:var(--t2)}
+
+.body{flex:1;display:flex;overflow:hidden}
+.sidebar{width:176px;flex-shrink:0;border-right:0.5px solid var(--bd);background:var(--bg2);padding:8px;overflow-y:auto}
+.ns{font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;padding:8px 8px 3px;margin-top:2px}
+.ni{padding:6px 10px;border-radius:var(--r);cursor:pointer;color:var(--t2);display:flex;align-items:center;gap:7px;font-size:12px;margin:1px 0}
+.ni:hover{background:var(--bg);color:var(--t)}
+.ni.on{background:var(--bg);color:var(--t);font-weight:500}
+.ndot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.nbadge{margin-left:auto;font-size:10px;background:var(--bg3);color:var(--t3);padding:1px 5px;border-radius:99px}
+
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chead{padding:9px 14px;border-bottom:0.5px solid var(--bd);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.ctitle{font-size:14px;font-weight:500;flex:1;min-width:80px}
+input[type=text],select{padding:5px 9px;border-radius:var(--r);border:0.5px solid var(--bd2);background:var(--bg);color:var(--t);font-size:12px;font-family:inherit}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--blue)}
+.srch{width:150px}
+.cbody{flex:1;overflow-y:auto;padding:12px 14px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--bg2);border-radius:var(--r);padding:10px 12px}
+.sc-l{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.sc-n{font-size:20px;font-weight:500}
+
+/* Table */
+.tw{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:7px 11px;text-align:left;font-weight:500;font-size:10px;color:var(--t2);border-bottom:0.5px solid var(--bd);background:var(--bg2);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{padding:8px 11px;border-bottom:0.5px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2);cursor:pointer}
+tr.row-sel td{background:color-mix(in srgb,var(--accent,#4f8ef7) 10%,transparent)!important}
+tr.row-sel:hover td{background:color-mix(in srgb,var(--accent,#4f8ef7) 16%,transparent)!important}
+.mono{font-family:monospace;font-size:11px;color:var(--t2)}
+.tmax{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-computer{background:var(--blue-bg);color:var(--blue)}
+.b-monitor{background:var(--teal-bg);color:var(--teal)}
+.b-storage{background:var(--purple-bg);color:var(--purple)}
+.b-tool{background:var(--amber-bg);color:var(--amber)}
+.b-recovery{background:var(--red-bg);color:var(--red)}
+.b-in_use{background:var(--green-bg);color:var(--green)}
+.b-idle{background:var(--gray-bg);color:var(--gray)}
+.b-repair{background:var(--amber-bg);color:var(--amber)}
+.b-disposed{background:var(--red-bg);color:var(--red)}
+.b-admin{background:var(--red-bg);color:var(--red)}
+.b-member{background:var(--gray-bg);color:var(--gray)}
+.b-done{background:var(--green-bg);color:var(--green)}
+.b-active{background:var(--blue-bg);color:var(--blue)}
+
+/* Detail panel */
+#panel{display:none;width:320px;flex-shrink:0;border-left:0.5px solid var(--bd);overflow-y:auto;padding:16px}
+#panel.on{display:block}
+.ph{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.pid{font-family:monospace;font-size:12px;color:var(--t2);flex:1}
+.dl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 3px}
+.dv{font-size:13px}
+.dnotes{font-size:12px;color:var(--t2);line-height:1.6;background:var(--bg2);border-radius:var(--r);padding:9px;margin-top:3px;white-space:pre-wrap;word-break:break-all}
+.qr-thumb{width:80px;height:80px;border:0.5px solid var(--bd);border-radius:var(--r);cursor:pointer}
+
+/* Modal */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:200;align-items:flex-start;justify-content:center;padding-top:40px}
+.mbg.on{display:flex}
+.modal{background:var(--bg);border-radius:var(--rl);border:0.5px solid var(--bd2);padding:22px;width:520px;max-width:96vw;max-height:86vh;overflow-y:auto}
+.modal h2{font-size:15px;font-weight:500;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;color:var(--t2);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:7px 9px;border-radius:var(--r);border:0.5px solid var(--bd2);background:var(--bg);color:var(--t);font-size:12px;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+.field textarea{resize:vertical;min-height:64px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* Buttons */
+.btn{padding:6px 13px;border-radius:var(--r);font-size:12px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg);color:var(--t)}
+.btn:hover{background:var(--bg2)}
+.btn-p{background:var(--t);color:var(--bg);border-color:var(--t)}
+.btn-p:hover{opacity:.84}
+.btn-d{border-color:var(--red);color:var(--red)}
+.btn-d:hover{background:var(--red-bg)}
+.btn-sm{padding:3px 9px;font-size:11px}
+.btn-icon{padding:5px 9px;font-size:12px}
+
+/* Inventory check list */
+.inv-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:0.5px solid var(--bd);font-size:12px}
+.inv-item:last-child{border-bottom:none}
+.inv-item.checked{opacity:.5}
+.inv-check{width:16px;height:16px;cursor:pointer;accent-color:var(--green);flex-shrink:0}
+.inv-info{flex:1}
+.inv-no{font-family:monospace;font-size:11px;color:var(--t2)}
+
+/* Section pages */
+.page{display:none;flex:1;overflow-y:auto;padding:16px}
+.page.on{display:block}
+.page h2{font-size:15px;font-weight:500;margin-bottom:14px}
+
+/* Empty */
+.empty{text-align:center;padding:40px;color:var(--t3);font-size:12px}
+
+/* ── Onboarding overlay ── */
+#onboarding{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px}
+#onboarding.on{display:flex}
+.ob-box{background:var(--bg);border-radius:16px;padding:28px 24px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto}
+.ob-box h2{font-size:18px;font-weight:600;margin-bottom:6px}
+.ob-box .sub{font-size:13px;color:var(--t2);margin-bottom:22px}
+.ob-steps{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+.ob-step{display:flex;align-items:flex-start;gap:12px}
+.ob-num{width:28px;height:28px;border-radius:50%;background:var(--t);color:var(--bg);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ob-step-body h3{font-size:14px;font-weight:500;margin-bottom:3px}
+.ob-step-body p{font-size:12px;color:var(--t2);line-height:1.6}
+.ob-step-body .ob-btn{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--t);text-decoration:none}
+.ob-step-body .ob-btn:hover{background:var(--bg3)}
+.ob-footer{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:520px){.ob-box{padding:20px 16px}.ob-box h2{font-size:16px}}
+
+/* Hamburger button (mobile only) */
+.ham{display:none;background:none;border:none;font-size:20px;cursor:pointer;color:var(--t);padding:4px 6px;line-height:1;flex-shrink:0}
+
+/* ── Mobile responsive ── */
+@media(max-width:768px){
+  .ham{display:block}
+  .topnav{padding:0 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+  .brand{font-size:13px;flex-shrink:0}
+  .tabs{gap:1px;flex-shrink:0}
+  .tab{padding:5px 8px;font-size:11px;white-space:nowrap}
+  .nav-user{display:none}
+
+  .body{flex-direction:column;position:relative}
+
+  /* Sidebar: overlay drawer */
+  .sidebar{
+    display:none;position:fixed;top:44px;left:0;bottom:0;z-index:100;
+    width:220px;border-right:0.5px solid var(--bd);
+    background:var(--bg2);padding:8px;overflow-y:auto;
+    box-shadow:4px 0 16px rgba(0,0,0,.15)
+  }
+  .sidebar.mob-open{display:block}
+  .sidebar-backdrop{display:none;position:fixed;inset:0;top:44px;z-index:99;background:rgba(0,0,0,.2)}
+  .sidebar-backdrop.on{display:block}
+
+  /* Stats */
+  .stats{grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+
+  /* Table horizontal scroll */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:640px}
+  th,td{padding:6px 8px;font-size:11px}
+
+  /* Content area */
+  .content{min-width:0}
+  .chead{padding:7px 10px;gap:6px}
+  .ctitle{font-size:13px}
+  .srch{width:100px}
+  .cbody{padding:8px 10px}
+
+  /* Detail panel: full screen overlay */
+  #panel{
+    display:none;position:fixed;top:44px;left:0;right:0;bottom:0;
+    width:100%!important;z-index:100;background:var(--bg);
+    border-left:none;padding:14px;overflow-y:auto
+  }
+  #panel.on{display:block}
+
+  /* Modals */
+  .mbg{padding-top:10px;align-items:flex-start}
+  .modal{width:100%;max-width:100vw;border-radius:var(--rl) var(--rl) 0 0;max-height:92vh;padding:16px}
+  .row2{grid-template-columns:1fr}
+  .row3{grid-template-columns:1fr}
+
+  /* Pages */
+  .page{padding:10px}
+  .page h2{font-size:14px}
+}
+
+@media(max-width:400px){
+  .stats{grid-template-columns:1fr 1fr;gap:5px}
+  .sc{padding:8px 10px}
+  .sc-n{font-size:16px}
+  .tab{padding:4px 6px;font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="login">
+  <div class="lbox">
+    <h1>资产盘点管理</h1>
+    <p>内网专用 · 数据恢复团队</p>
+    <div class="field"><label>用户名</label><input id="lu" type="text" autocomplete="username"/></div>
+    <div class="field"><label>密码</label><input id="lp" type="password" autocomplete="current-password"/></div>
+    <div class="lerr" id="lerr"></div>
+    <button class="btn btn-p" style="width:100%;margin-top:6px;padding:9px" onclick="doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="topnav">
+    <button class="ham" onclick="toggleSidebar()">☰</button>
+    <span class="brand">资产管理</span>
+    <div class="tabs">
+      <button class="tab on"  onclick="showTab('assets',this)">资产台账</button>
+      <button class="tab"     onclick="showTab('inventory',this)">盘点</button>
+      <button class="tab"     onclick="showTab('disposal',this)">报废记录</button>
+      <button class="tab"     id="tab-users" onclick="showTab('users',this)" style="display:none">成员</button>
+    </div>
+    <span class="nav-user" id="nav-user"></span>
+    <button class="btn btn-sm" onclick="doLogout()">退出</button>
+  </div>
+
+  <div class="body">
+    <!-- Sidebar backdrop (mobile) -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="ns">分类</div>
+      <div class="ni on" onclick="setNav(this,'全部资产','all')"><span class="ndot" style="background:var(--t3)"></span>全部<span class="nbadge" id="cnt-all">0</span></div>
+      <div class="ni" onclick="setNav(this,'电脑/笔记本','computer')"><span class="ndot" style="background:var(--blue)"></span>电脑/笔记本<span class="nbadge" id="cnt-computer">0</span></div>
+      <div class="ni" onclick="setNav(this,'显示器/外设','monitor')"><span class="ndot" style="background:var(--teal)"></span>显示器/外设<span class="nbadge" id="cnt-monitor">0</span></div>
+      <div class="ni" onclick="setNav(this,'硬盘/存储','storage')"><span class="ndot" style="background:var(--purple)"></span>硬盘/存储<span class="nbadge" id="cnt-storage">0</span></div>
+      <div class="ni" onclick="setNav(this,'其他设备','tool')"><span class="ndot" style="background:var(--amber)"></span>其他设备<span class="nbadge" id="cnt-tool">0</span></div>
+      <div class="ni" onclick="setNav(this,'数据恢复设备','recovery')"><span class="ndot" style="background:var(--red)"></span>数据恢复设备<span class="nbadge" id="cnt-recovery">0</span></div>
+      <div class="ns">状态</div>
+      <div class="ni" onclick="setStatus(this,'使用中','in_use')"><span class="ndot" style="background:var(--green)"></span>使用中</div>
+      <div class="ni" onclick="setStatus(this,'闲置','idle')"><span class="ndot" style="background:var(--gray)"></span>闲置</div>
+      <div class="ni" onclick="setStatus(this,'维修中','repair')"><span class="ndot" style="background:var(--amber)"></span>维修中</div>
+    </div>
+
+    <!-- Assets content -->
+    <div class="content" id="assets-content">
+      <div class="chead">
+        <span class="ctitle" id="view-title">全部资产</span>
+        <input class="srch" type="text" placeholder="搜索编号/名称/型号..." oninput="doSearch(this.value)"/>
+        <select onchange="loadAssets()" id="f-st"><option value="">全部状态</option><option value="in_use">使用中</option><option value="idle">闲置</option><option value="repair">维修中</option><option value="disposed">已报废</option></select>
+        <button class="btn btn-icon" onclick="document.getElementById('onboarding').classList.add('on')" title="使用说明">📋 说明</button>
+        <button class="btn btn-icon" onclick="window.open('/api/assets/report','_blank')" title="财务报告">📄 报告</button>
+        <button class="btn btn-icon" onclick="openImportModal()" title="批量导入">⬆ 导入</button>
+        <button class="btn btn-icon" onclick="openPrebatchModal()" title="预建空白资产并打印标签">🏷 预建标签</button>
+        <button class="btn btn-icon" onclick="printLabels()" title="批量打印标签">🖨 标签</button>
+        <button class="btn btn-icon" onclick="exportCSV()" title="导出CSV">CSV</button>
+        <button class="btn btn-icon" onclick="exportXLSX()" title="导出Excel">Excel</button>
+        <button class="btn btn-p" onclick="handleNew()">+ 新增</button>
+      </div>
+      <!-- Batch action bar (visible when rows are selected) -->
+      <div id="batch-bar" style="display:none;align-items:center;gap:10px;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--bd2);font-size:13px">
+        <span id="batch-count" style="color:var(--t2)">已选 0 条</span>
+        <button class="btn btn-sm" onclick="selectAllRows()">全选</button>
+        <button class="btn btn-sm" onclick="clearSelection()">取消选择</button>
+        <button class="btn btn-sm btn-d" onclick="batchDelete()" style="margin-left:auto">🗑 删除所选</button>
+      </div>
+      <div class="cbody">
+        <div class="stats">
+          <div class="sc"><div class="sc-l">资产种类 / 资产数量</div><div class="sc-n" id="s0">0/0</div></div>
+          <div class="sc"><div class="sc-l">使用中种类 / 使用中数量</div><div class="sc-n" id="s1" style="color:var(--green)">0/0</div></div>
+          <div class="sc"><div class="sc-l">闲置种类 / 闲置数量</div><div class="sc-n" id="s2" style="color:var(--gray)">0/0</div></div>
+          <div class="sc"><div class="sc-l">维修中种类 / 维修中数量</div><div class="sc-n" id="s3" style="color:var(--amber)">0/0</div></div>
+        </div>
+        <div class="tw">
+          <table><thead><tr id="th-row"></tr></thead><tbody id="tb-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other pages share the same area -->
+    <div class="page" id="page-inventory">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <h2 style="margin:0;flex:1">盘点管理</h2>
+        <button class="btn btn-p" onclick="newInventory()">+ 发起盘点</button>
+      </div>
+      <div class="tw" id="inv-list-wrap">
+        <table><thead><tr><th>盘点名称</th><th>资产数</th><th>状态</th><th>发起人</th><th>发起时间</th><th>操作</th></tr></thead>
+        <tbody id="inv-list"></tbody></table>
+      </div>
+    </div>
+
+    <div class="page" id="page-disposal">
+      <h2>报废记录</h2>
+      <div class="tw"><table>
+        <thead><tr><th>资产编号</th><th>名称</th><th>类别</th><th>报废原因</th><th>处理人</th><th>报废日期</th><th>备注</th></tr></thead>
+        <tbody id="disposal-list"></tbody>
+      </table></div>
+    </div>
+
+    <div class="page" id="page-users">
+      <div style="display:flex;align-items:center;margin-bottom:14px">
+        <h2 style="flex:1;margin:0">成员管理</h2>
+        <button class="btn btn-p" onclick="openNewUser()">+ 新增成员</button>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody id="user-list"></tbody>
+      </table></div>
+    </div>
+
+    <!-- Detail panel -->
+    <div id="panel">
+      <div class="ph">
+        <span class="pid" id="p-no"></span>
+        <button class="btn btn-sm" onclick="closePanel()">关闭</button>
+        <button class="btn btn-sm btn-p" onclick="editCurrent()">编辑</button>
+        <button class="btn btn-sm btn-d" id="p-dispose-btn" onclick="disposeAsset()">报废</button>
+      </div>
+      <div style="font-size:15px;font-weight:500;line-height:1.4;margin-bottom:8px" id="p-name"></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="p-badges"></div>
+      <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:10px">
+        <img id="p-qr" class="qr-thumb" onclick="printQR()" title="点击打印标签"/>
+        <div style="font-size:11px;color:var(--t2);line-height:1.8">
+          <div id="p-brand"></div><div id="p-model"></div><div id="p-serial"></div>
+        </div>
+      </div>
+      <div class="dl">使用人</div><div class="dv" id="p-owner"></div>
+      <div class="dl">存放位置</div><div class="dv" id="p-loc"></div>
+      <div class="dl">数量</div><div class="dv" id="p-qty"></div>
+      <div class="dl">购入日期 / 价格</div><div class="dv" id="p-purchase"></div>
+      <div class="dl">录入人 / 时间</div><div class="dv" id="p-created"></div>
+      <div class="dl">备注</div><div class="dnotes" id="p-notes"></div>
+      <!-- Photo -->
+      <div class="dl">图片</div>
+      <div id="p-img-wrap">
+        <img id="p-img" style="display:none;width:100%;max-height:220px;object-fit:contain;border-radius:var(--r);border:0.5px solid var(--bd);cursor:zoom-in;margin-bottom:6px" onclick="window.open(this.src,'_blank')"/>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label class="btn btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px">
+            📷 <span id="p-img-lbl">上传图片</span>
+            <input type="file" id="p-img-input" accept="image/*" style="display:none" onchange="uploadPanelImage(this)"/>
+          </label>
+          <button class="btn btn-sm btn-d" id="p-img-del" style="display:none" onclick="deletePanelImage()">删除图片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Asset modal -->
+<div class="mbg" id="modal">
+<div class="modal">
+  <h2 id="m-h">新增资产</h2>
+  <div class="field"><label>资产名称</label><input id="m-name" type="text" placeholder="如：戴尔笔记本 / MRT六口卡"/></div>
+  <div class="row2">
+    <div class="field"><label>大类</label>
+      <select id="m-cat" onchange="updateSubCat()">
+        <option value="computer">电脑/笔记本</option>
+        <option value="monitor">显示器/外设</option>
+        <option value="storage">硬盘/存储</option>
+        <option value="tool">其他设备</option>
+        <option value="recovery">数据恢复设备</option>
+      </select>
+    </div>
+    <div class="field"><label>子类</label>
+      <select id="m-subcat"></select>
+    </div>
+    <div class="field"><label>状态</label>
+      <select id="m-st">
+        <option value="in_use">使用中</option>
+        <option value="idle">闲置</option>
+        <option value="repair">维修中</option>
+      </select>
+    </div>
+    <div class="field"><label>使用人</label><select id="m-owner"></select></div>
+  </div>
+  <div class="row3">
+    <div class="field"><label>品牌</label><input id="m-brand" type="text" placeholder="品牌"/></div>
+    <div class="field"><label>型号</label><input id="m-model" type="text" placeholder="型号"/></div>
+    <div class="field"><label>序列号/编码 <button type="button" onclick="genSN()" style="font-size:10px;padding:1px 6px;border-radius:4px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--t2);cursor:pointer;margin-left:4px">自动生成</button></label><input id="m-serial" type="text" placeholder="SN"/></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>存放位置</label><input id="m-loc" type="text" placeholder="如：实验室A柜"/></div>
+    <div class="field"><label>购入日期</label><input id="m-date" type="date"/></div>
+    <div class="field"><label>购入价格 (¥)</label><input id="m-price" type="number" placeholder="0"/></div>
+  </div>
+  <div class="field"><label>数量</label><input id="m-qty" type="number" min="1" step="1" placeholder="1"/></div>
+  <div class="field"><label>备注</label><textarea id="m-notes" placeholder="其他信息..."></textarea></div>
+
+  <!-- Photo field -->
+  <div class="field">
+    <label>设备图片（可选）</label>
+    <div id="m-img-preview" style="display:none;margin-bottom:8px;position:relative">
+      <img id="m-img-thumb" style="width:100%;max-height:180px;object-fit:contain;border-radius:var(--r);border:0.5px solid var(--bd2)"/>
+      <button onclick="clearModalPhoto()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:13px;line-height:1;padding:0">×</button>
+    </div>
+    <label style="display:flex;align-items:center;justify-content:center;gap:7px;padding:12px;border:0.5px dashed var(--bd2);border-radius:var(--r);cursor:pointer;background:var(--bg2);color:var(--t2);font-size:12px" id="m-img-label">
+      📷 拍照 / 选择图片
+      <input type="file" id="m-img-input" accept="image/*" style="display:none" onchange="previewModalPhoto(this)"/>
+    </label>
+  </div>
+
+  <div class="mf">
+    <button class="btn btn-d btn-sm" id="m-del-btn" onclick="deleteAsset()" style="display:none;margin-right:auto">删除资产</button>
+    <button class="btn" onclick="closeModal()">取消</button>
+    <button class="btn btn-p" onclick="saveAsset()">保存</button>
+  </div>
+</div>
+</div>
+
+<!-- Disposal modal -->
+<div class="mbg" id="disp-modal">
+<div class="modal" style="max-width:400px">
+  <h2>报废资产</h2>
+  <input type="hidden" id="disp-asset-id"/>
+  <div class="field"><label>报废原因</label><select id="disp-reason"><option>损坏无法修复</option><option>超出使用年限</option><option>性能不足淘汰</option><option>丢失</option><option>其他</option></select></div>
+  <div class="field"><label>报废日期</label><input id="disp-date" type="date"/></div>
+  <div class="field"><label>处理人</label><input id="disp-handler" type="text"/></div>
+  <div class="field"><label>备注</label><textarea id="disp-notes" style="min-height:56px"></textarea></div>
+  <div class="mf">
+    <button class="btn" onclick="closeDispModal()">取消</button>
+    <button class="btn btn-d" onclick="confirmDispose()">确认报废</button>
+  </div>
+</div>
+</div>
+
+<!-- Inventory detail modal -->
+<div class="mbg" id="inv-modal">
+<div class="modal" style="width:640px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <h2 style="margin:0;flex:1" id="inv-modal-title">盘点详情</h2>
+    <span id="inv-progress" style="font-size:12px;color:var(--t2)"></span>
+    <button class="btn btn-sm" id="inv-finish-btn" onclick="finishInventory()" style="display:none">结束盘点</button>
+    <button class="btn btn-sm" onclick="closeInvModal()">关闭</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <input type="text" id="inv-search" placeholder="搜索编号/名称..." style="flex:1" oninput="filterInvItems(this.value)"/>
+    <button class="btn btn-sm" onclick="filterInvItems('')">全部</button>
+    <button class="btn btn-sm" onclick="showUnchecked()">未核查</button>
+  </div>
+  <div class="tw" style="max-height:55vh;overflow-y:auto">
+    <div id="inv-items"></div>
+  </div>
+</div>
+</div>
+
+<!-- Onboarding -->
+<div id="onboarding">
+<div class="ob-box">
+  <h2>欢迎使用资产管理系统</h2>
+  <p class="sub">当前还没有任何资产记录，按以下步骤快速完成初次建档 👇</p>
+  <div class="ob-steps">
+    <div class="ob-step">
+      <div class="ob-num">1</div>
+      <div class="ob-step-body">
+        <h3>下载 Excel 模板</h3>
+        <p>模板包含所有字段说明和示例数据，支持多人协作填写。</p>
+        <a class="ob-btn" href="/api/assets/import/template">⬇ 下载模板</a>
+      </div>
+    </div>
+    <div class="ob-step">
+      <div class="ob-num">2</div>
+      <div class="ob-step-body">
+        <h3>填写设备信息</h3>
+        <p>按列填入：名称、大类、品牌、型号、序列号 SN 等。硬盘建议填入 SN，方便后续追溯。</p>
+        <p style="margin-top:4px">大类可填：<code style="background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:11px">电脑/笔记本 · 显示器/外设 · 硬盘/存储 · 其他设备 · 数据恢复设备</code></p>
+      </div>
+    </div>
+    <div class="ob-step">
+      <div class="ob-num">3</div>
+      <div class="ob-step-body">
+        <h3>批量导入</h3>
+        <p>点击工具栏「⬆ 导入」，上传填好的 Excel，系统自动编号入库。</p>
+        <button class="ob-btn" onclick="closeOnboarding();openImportModal()">⬆ 立即导入</button>
+      </div>
+    </div>
+    <div class="ob-step">
+      <div class="ob-num">4</div>
+      <div class="ob-step-body">
+        <h3>打印 QR 标签贴纸</h3>
+        <p>点击「🖨 标签」生成 A4 标签页，浏览器打印后裁切，贴到对应设备上。扫码即可查看该资产详情。</p>
+      </div>
+    </div>
+  </div>
+  <div class="ob-footer">
+    <button class="btn" onclick="closeOnboarding()">先跳过，手动录入</button>
+    <button class="btn btn-p" onclick="closeOnboarding();openImportModal()">⬆ 批量导入</button>
+  </div>
+</div>
+</div>
+
+<!-- Import modal -->
+<div class="mbg" id="import-modal">
+<div class="modal" style="max-width:460px">
+  <h2>批量导入资产</h2>
+  <div style="font-size:12px;color:var(--t2);line-height:1.8;margin-bottom:14px;background:var(--bg2);border-radius:var(--r);padding:10px">
+    ① 下载模板 → 填写设备信息（支持多人协作填表）<br>
+    ② 上传填好的 Excel → 点击导入
+  </div>
+  <div style="margin-bottom:14px">
+    <button class="btn" onclick="window.location.href='/api/assets/import/template'">⬇ 下载 Excel 模板</button>
+  </div>
+  <div class="field">
+    <label>选择填好的 Excel 文件（.xlsx）</label>
+    <input type="file" id="import-file" accept=".xlsx,.xls"
+      style="width:100%;padding:10px;border:0.5px dashed var(--bd2);border-radius:var(--r);background:var(--bg2);color:var(--t);cursor:pointer"/>
+  </div>
+  <div id="import-msg" style="font-size:12px;min-height:18px;margin-bottom:8px"></div>
+  <div class="mf">
+    <button class="btn" onclick="closeImportModal()">取消</button>
+    <button class="btn btn-p" onclick="doImport()">开始导入</button>
+  </div>
+</div>
+</div>
+
+<!-- Prebatch modal -->
+<div class="mbg" id="prebatch-modal">
+<div class="modal" style="max-width:400px">
+  <h2>🏷 预建空白标签</h2>
+  <div style="font-size:12px;color:var(--t2);line-height:1.9;margin-bottom:14px;background:var(--bg2);border-radius:var(--r);padding:10px">
+    先批量生成占位资产并打印标签<br>
+    ① 填数量 → 打印 → 贴到设备上<br>
+    ② 扫码 → 现场补录品牌/型号/序列号等详情
+  </div>
+  <div class="field">
+    <label>设备大类</label>
+    <select id="pb-cat" style="width:100%;padding:10px;border:0.5px solid var(--bd2);border-radius:var(--r);background:var(--bg2);color:var(--t);font-size:14px">
+      <option value="computer">电脑</option>
+      <option value="monitor">显示器</option>
+      <option value="storage">存储设备</option>
+      <option value="recovery">恢复设备</option>
+      <option value="tool">其他设备</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>数量（1–200）</label>
+    <input type="number" id="pb-count" value="5" min="1" max="200"
+      style="width:100%;padding:10px;border:0.5px solid var(--bd2);border-radius:var(--r);background:var(--bg2);color:var(--t);font-size:14px"/>
+  </div>
+  <div id="pb-msg" style="font-size:12px;min-height:18px;margin-bottom:8px;color:var(--t2)"></div>
+  <div class="mf">
+    <button class="btn" onclick="closePrebatchModal()">取消</button>
+    <button class="btn btn-p" onclick="doPrebatch()">🖨 预建并打印标签</button>
+  </div>
+</div>
+</div>
+
+<!-- User modal -->
+<div class="mbg" id="user-modal">
+<div class="modal" style="max-width:400px">
+  <h2 id="um-h">新增成员</h2>
+  <div class="field"><label>用户名（登录）</label><input id="um-u" type="text"/></div>
+  <div class="field"><label>显示名称</label><input id="um-d" type="text"/></div>
+  <div class="row2">
+    <div class="field"><label>角色</label><select id="um-r"><option value="member">普通成员</option><option value="admin">管理员</option></select></div>
+    <div class="field"><label>密码 <span id="um-ph" style="font-size:10px;color:var(--t3)"></span></label><input id="um-p" type="password"/></div>
+  </div>
+  <div class="mf">
+    <button class="btn" onclick="closeUserModal()">取消</button>
+    <button class="btn btn-p" onclick="saveUser()">保存</button>
+  </div>
+</div>
+</div>
+
+<script>
+const CAT_LBL = {computer:'电脑/笔记本',monitor:'显示器/外设',storage:'硬盘/存储',tool:'其他设备',recovery:'数据恢复设备'};
+const CAT_CLS = {computer:'b-computer',monitor:'b-monitor',storage:'b-storage',tool:'b-tool',recovery:'b-recovery'};
+const ST_LBL  = {in_use:'使用中',idle:'闲置',repair:'维修中',disposed:'已报废'};
+const ST_CLS  = {in_use:'b-in_use',idle:'b-idle',repair:'b-repair',disposed:'b-disposed'};
+const SUB_CATS = {
+  computer: ['台式机','笔记本','工作站','其他'],
+  monitor:  ['显示器','键盘','鼠标','音箱','摄像头','其他外设'],
+  storage:  ['机械硬盘','固态硬盘','NVMe','移动硬盘','U盘','磁带','其他'],
+  tool:     ['显微镜','防静电设备','工具箱','其他'],
+  recovery: ['MRT二口卡','MRT五口卡','MRT六口卡','PC-3000','其他恢复设备']
+};
+
+let currentCat='all', currentStatus='', searchQ='', panelId=null, currentUser=null;
+let allAssets=[], allUsers=[], editId=null, editUserId=null;
+let selectedIds=new Set();
+
+function normalizeQty(value){
+  const n=parseInt(value,10);
+  return Number.isFinite(n)&&n>0?n:1;
+}
+
+function sumQty(items){
+  return items.reduce((sum,item)=>sum+normalizeQty(item.quantity),0);
+}
+
+function toggleRowSel(id, checked){
+  if(checked) selectedIds.add(id); else selectedIds.delete(id);
+  const row=document.getElementById('row-'+id);
+  if(row) row.classList.toggle('row-sel', checked);
+  updateBatchBar();
+}
+function toggleAllRows(checked){
+  allAssets.forEach(x=>{ if(checked) selectedIds.add(x.id); else selectedIds.delete(x.id); });
+  document.querySelectorAll('.row-chk').forEach(c=>{ c.checked=checked; });
+  document.querySelectorAll('tr[id^="row-"]').forEach(r=>r.classList.toggle('row-sel',checked));
+  updateBatchBar();
+}
+function selectAllRows(){ const chk=document.getElementById('chk-all'); if(chk)chk.checked=true; toggleAllRows(true); }
+function clearSelection(){ const chk=document.getElementById('chk-all'); if(chk)chk.checked=false; toggleAllRows(false); }
+function updateBatchBar(){
+  const bar=document.getElementById('batch-bar');
+  const n=selectedIds.size;
+  bar.style.display=n>0?'flex':'none';
+  document.getElementById('batch-count').textContent=`已选 ${n} 条`;
+}
+async function batchDelete(){
+  const ids=[...selectedIds];
+  if(!ids.length)return;
+  if(!confirm(`确定删除选中的 ${ids.length} 条资产？此操作不可撤销。`))return;
+  const r=await fetch('/api/assets/batchdelete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+  const d=await r.json();
+  if(!r.ok){alert(d.error||'删除失败');return;}
+  selectedIds.clear();
+  updateBatchBar();
+  await loadAssets(); loadCounts();
+}
+let currentInvId=null, invItems=[], invItemsFiltered=[];
+
+// ── Auth ──
+async function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const d=await r.json();
+  if(!r.ok){document.getElementById('lerr').textContent=d.error;return;}
+  currentUser=d.user; initApp();
+}
+document.getElementById('lp').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+document.getElementById('lu').onkeydown=e=>{if(e.key==='Enter')document.getElementById('lp').focus();};
+
+async function doLogout(){await fetch('/api/auth/logout',{method:'POST'});location.reload();}
+async function checkSession(){const r=await fetch('/api/auth/me');if(r.ok){currentUser=await r.json();initApp();}}
+
+function initApp(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('nav-user').textContent=currentUser.display_name+(currentUser.role==='admin'?' · 管理员':'');
+  if(currentUser.role==='admin'){
+    document.getElementById('tab-users').style.display='';
+    document.getElementById('m-del-btn').style.display='';
+  }
+  loadAssets(); loadUsers(); loadCounts();
+}
+
+// ── Navigation ──
+function showTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('assets-content').style.display=tab==='assets'?'flex':'none';
+  // On desktop show sidebar normally; on mobile it's overlay-driven
+  if(window.innerWidth>768){
+    document.getElementById('sidebar').style.display=tab==='assets'?'block':'none';
+  }
+  document.getElementById('panel').classList.remove('on');
+  closeSidebarMob();
+  ['inventory','disposal','users'].forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('on',tab===p);
+  });
+  if(tab==='inventory') loadInventories();
+  if(tab==='disposal') loadDisposals();
+  if(tab==='users') loadUsers();
+  if(tab==='assets') document.getElementById('assets-content').style.display='flex';
+}
+
+function setNav(el,title,cat){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('view-title').textContent=title;
+  currentCat=cat; currentStatus='';
+  document.getElementById('f-st').value='';
+  closePanel(); loadAssets();
+}
+function setStatus(el,title,st){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('view-title').textContent=title;
+  currentStatus=st; currentCat='all';
+  document.getElementById('f-st').value=st;
+  closePanel(); loadAssets();
+}
+
+// ── Assets ──
+async function loadAssets(){
+  const p=new URLSearchParams();
+  if(currentCat!=='all') p.set('category',currentCat);
+  const st=document.getElementById('f-st').value||currentStatus;
+  if(st) p.set('status',st);
+  if(searchQ) p.set('q',searchQ);
+  const r=await fetch('/api/assets?'+p);
+  allAssets=await r.json();
+  // Remove stale selections that are no longer in the current view
+  const visibleIds=new Set(allAssets.map(x=>x.id));
+  for(const id of [...selectedIds]) if(!visibleIds.has(id)) selectedIds.delete(id);
+  renderAssets();
+  updateBatchBar();
+}
+async function loadCounts(){
+  const all=await fetch('/api/assets').then(r=>r.json());
+  const cats=['computer','monitor','storage','tool','recovery'];
+  cats.forEach(c=>{ const el=document.getElementById('cnt-'+c); if(el) el.textContent=all.filter(x=>x.category===c&&x.status!=='disposed').length; });
+  document.getElementById('cnt-all').textContent=all.filter(x=>x.status!=='disposed').length;
+}
+
+function renderAssets(){
+  const inUseAssets=allAssets.filter(x=>x.status==='in_use');
+  const idleAssets=allAssets.filter(x=>x.status==='idle');
+  const repairAssets=allAssets.filter(x=>x.status==='repair');
+  document.getElementById('s0').textContent=`${allAssets.length}/${sumQty(allAssets)}`;
+  document.getElementById('s1').textContent=`${inUseAssets.length}/${sumQty(inUseAssets)}`;
+  document.getElementById('s2').textContent=`${idleAssets.length}/${sumQty(idleAssets)}`;
+  document.getElementById('s3').textContent=`${repairAssets.length}/${sumQty(repairAssets)}`;
+
+  const cols=['','编号','名称','数量','类别','子类','品牌/型号','状态','使用人','位置','更新时间'];
+  document.getElementById('th-row').innerHTML=
+    `<th style="width:32px;padding:0 8px"><input type="checkbox" id="chk-all" title="全选" onchange="toggleAllRows(this.checked)" style="cursor:pointer;width:15px;height:15px"/></th>`+
+    cols.slice(1).map(c=>`<th>${c}</th>`).join('');
+
+  if(!allAssets.length){
+    document.getElementById('tb-body').innerHTML=`<tr><td colspan="11" class="empty">暂无资产记录，点击右上角「新增」添加</td></tr>`;
+    return;
+  }
+  document.getElementById('tb-body').innerHTML=allAssets.map(x=>`<tr id="row-${x.id}" class="${selectedIds.has(x.id)?'row-sel':''}">
+    <td style="width:32px;padding:0 8px" onclick="event.stopPropagation()">
+      <input type="checkbox" class="row-chk" data-id="${x.id}" ${selectedIds.has(x.id)?'checked':''} onchange="toggleRowSel(${x.id},this.checked)" style="cursor:pointer;width:15px;height:15px"/>
+    </td>
+    <td class="mono" onclick="handleRowClick(${x.id})">${x.asset_no}</td>
+    <td class="tmax" title="${x.name}" onclick="handleRowClick(${x.id})">${x.name}</td>
+    <td onclick="handleRowClick(${x.id})">${normalizeQty(x.quantity)}</td>
+    <td onclick="handleRowClick(${x.id})"><span class="badge ${CAT_CLS[x.category]}">${CAT_LBL[x.category]||x.category}</span></td>
+    <td style="color:var(--t2);font-size:11px" onclick="handleRowClick(${x.id})">${x.sub_category||'-'}</td>
+    <td style="color:var(--t2);font-size:11px" onclick="handleRowClick(${x.id})">${[x.brand,x.model].filter(Boolean).join(' ')||'-'}</td>
+    <td onclick="handleRowClick(${x.id})"><span class="badge ${ST_CLS[x.status]}">${ST_LBL[x.status]||x.status}</span></td>
+    <td onclick="handleRowClick(${x.id})">${x.assigned_to||'—'}</td>
+    <td style="color:var(--t2);font-size:11px" onclick="handleRowClick(${x.id})">${x.location||'—'}</td>
+    <td style="color:var(--t2);font-size:11px" onclick="handleRowClick(${x.id})">${(x.updated_at||'').slice(0,10)}</td>
+  </tr>`).join('');
+}
+function doSearch(q){searchQ=q;loadAssets();}
+
+
+async function openPanel(id){
+  panelId=id;
+  const x=allAssets.find(a=>a.id===id)||await fetch('/api/assets/'+id).then(r=>r.json());
+  document.getElementById('p-no').textContent=x.asset_no;
+  document.getElementById('p-name').textContent=x.name;
+  document.getElementById('p-brand').textContent=x.brand?'品牌：'+x.brand:'';
+  document.getElementById('p-model').textContent=x.model?'型号：'+x.model:'';
+  document.getElementById('p-serial').textContent=x.serial_no?'SN：'+x.serial_no:'';
+  document.getElementById('p-owner').textContent=x.assigned_to||'未分配';
+  document.getElementById('p-loc').textContent=x.location||'—';
+  document.getElementById('p-qty').textContent=normalizeQty(x.quantity);
+  document.getElementById('p-purchase').textContent=
+    [(x.purchase_date||''),(x.purchase_price?'¥'+x.purchase_price:'')].filter(Boolean).join(' / ')||'—';
+  document.getElementById('p-created').textContent=`${x.created_by||''} / ${(x.created_at||'').slice(0,16)}`;
+  document.getElementById('p-notes').textContent=x.notes||'（无备注）';
+  document.getElementById('p-badges').innerHTML=
+    `<span class="badge ${CAT_CLS[x.category]}">${CAT_LBL[x.category]}</span> `+
+    `<span class="badge ${ST_CLS[x.status]}">${ST_LBL[x.status]}</span>`;
+  document.getElementById('p-qr').src='/api/assets/'+id+'/qr?t='+Date.now();
+  document.getElementById('p-dispose-btn').style.display=x.status==='disposed'?'none':'';
+  renderPanelImage(x.image||null);
+  document.getElementById('panel').classList.add('on');
+}
+function closePanel(){document.getElementById('panel').classList.remove('on');panelId=null;}
+function editCurrent(){if(panelId)handleEdit(panelId);}
+function printQR(){if(panelId)window.open('/api/assets/'+panelId+'/qrlabel','_blank');}
+
+// Sub-category update
+function updateSubCat(){
+  const cat=document.getElementById('m-cat').value;
+  const subs=SUB_CATS[cat]||[];
+  document.getElementById('m-subcat').innerHTML=subs.map(s=>`<option>${s}</option>`).join('');
+}
+
+function openNew(){
+  editId=null;
+  document.getElementById('m-h').textContent='新增资产';
+  document.getElementById('m-name').value='';
+  document.getElementById('m-cat').value=currentCat==='all'?'computer':currentCat;
+  updateSubCat();
+  document.getElementById('m-st').value='in_use';
+  document.getElementById('m-owner').value=allUsers[0]?.display_name||'';
+  document.getElementById('m-brand').value='';
+  document.getElementById('m-model').value='';
+  document.getElementById('m-serial').value='';
+  document.getElementById('m-loc').value='';
+  document.getElementById('m-date').value='';
+  document.getElementById('m-price').value='';
+  document.getElementById('m-qty').value='1';
+  document.getElementById('m-notes').value='';
+  resetModalPhoto(null);
+  document.getElementById('m-del-btn').style.display='none';
+  document.getElementById('modal').classList.add('on');
+}
+function openEdit(id){
+  editId=id;
+  const x=allAssets.find(a=>a.id===id);
+  if(!x)return;
+  document.getElementById('m-h').textContent='编辑资产';
+  document.getElementById('m-name').value=x.name;
+  document.getElementById('m-cat').value=x.category;
+  updateSubCat();
+  document.getElementById('m-subcat').value=x.sub_category||'';
+  document.getElementById('m-st').value=x.status;
+  document.getElementById('m-owner').value=x.assigned_to||'';
+  document.getElementById('m-brand').value=x.brand||'';
+  document.getElementById('m-model').value=x.model||'';
+  document.getElementById('m-serial').value=x.serial_no||'';
+  document.getElementById('m-loc').value=x.location||'';
+  document.getElementById('m-date').value=x.purchase_date||'';
+  document.getElementById('m-price').value=x.purchase_price||'';
+  document.getElementById('m-qty').value=normalizeQty(x.quantity);
+  document.getElementById('m-notes').value=x.notes||'';
+  resetModalPhoto(x.image||null);
+  if(currentUser.role==='admin') document.getElementById('m-del-btn').style.display='';
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+
+async function saveAsset(){
+  const body={
+    name:document.getElementById('m-name').value.trim(),
+    category:document.getElementById('m-cat').value,
+    sub_category:document.getElementById('m-subcat').value,
+    quantity:normalizeQty(document.getElementById('m-qty').value),
+    status:document.getElementById('m-st').value,
+    assigned_to:document.getElementById('m-owner').value,
+    brand:document.getElementById('m-brand').value,
+    model:document.getElementById('m-model').value,
+    serial_no:document.getElementById('m-serial').value,
+    location:document.getElementById('m-loc').value,
+    purchase_date:document.getElementById('m-date').value,
+    purchase_price:document.getElementById('m-price').value||null,
+    notes:document.getElementById('m-notes').value,
+  };
+  if(!body.name)return alert('名称不能为空');
+  const url=editId?'/api/assets/'+editId:'/api/assets';
+  const method=editId?'PUT':'POST';
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const d=await r.json();alert(d.error);return;}
+  const saved=await r.json();
+  const savedId=editId||saved.id;
+  await uploadModalPhoto(savedId);
+  closeModal(); await loadAssets(); loadCounts();
+  if(savedId&&panelId===savedId) openPanel(savedId);
+}
+
+async function deleteAsset(){
+  if(!editId||!confirm('确定删除这条资产记录？此操作不可撤销。'))return;
+  const r=await fetch('/api/assets/'+editId,{method:'DELETE'});
+  if(!r.ok){const d=await r.json();alert(d.error);return;}
+  closeModal(); closePanel(); loadAssets(); loadCounts();
+}
+
+// Disposal
+function disposeAsset(){
+  if(!panelId)return;
+  const x=allAssets.find(a=>a.id===panelId);
+  document.getElementById('disp-asset-id').value=panelId;
+  document.getElementById('disp-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('disp-handler').value=currentUser.display_name;
+  document.getElementById('disp-notes').value='';
+  document.getElementById('disp-modal').classList.add('on');
+}
+function closeDispModal(){document.getElementById('disp-modal').classList.remove('on');}
+async function confirmDispose(){
+  const body={
+    asset_id:+document.getElementById('disp-asset-id').value,
+    reason:document.getElementById('disp-reason').value,
+    disposal_date:document.getElementById('disp-date').value,
+    handled_by:document.getElementById('disp-handler').value,
+    notes:document.getElementById('disp-notes').value,
+  };
+  await fetch('/api/disposals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  closeDispModal(); closePanel(); loadAssets(); loadCounts();
+}
+
+// Export
+function exportCSV(){window.location.href='/api/assets/export/csv';}
+function exportXLSX(){window.location.href='/api/assets/export/xlsx';}
+
+// ── Inventory ──
+async function loadInventories(){
+  const rows=await fetch('/api/inventories').then(r=>r.json());
+  document.getElementById('inv-list').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td>${r.title}</td>
+    <td style="color:var(--t2)">${r.total_count||'—'}</td>
+    <td><span class="badge ${r.status==='done'?'b-done':'b-active'}">${r.status==='done'?'已完成':'进行中'}</span></td>
+    <td>${r.created_by||'—'}</td>
+    <td style="color:var(--t2);font-size:11px">${(r.started_at||'').slice(0,16)}</td>
+    <td><button class="btn btn-sm" onclick="openInv(${r.id})">查看</button></td>
+  </tr>`).join('') : '<tr><td colspan="6" class="empty">暂无盘点记录</td></tr>';
+}
+
+async function newInventory(){
+  const title=prompt('盘点名称（如：2026年3月盘点）');
+  if(!title) return;
+  const r=await fetch('/api/inventories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title})});
+  const d=await r.json();
+  alert(`盘点已发起，共纳入 ${d.total} 条资产`);
+  loadInventories(); openInv(d.id);
+}
+
+async function openInv(id){
+  currentInvId=id;
+  const d=await fetch('/api/inventories/'+id).then(r=>r.json());
+  document.getElementById('inv-modal-title').textContent=d.title;
+  document.getElementById('inv-finish-btn').style.display=d.status==='active'?'':'none';
+  invItems=d.items||[];
+  invItemsFiltered=[...invItems];
+  renderInvItems();
+  document.getElementById('inv-modal').classList.add('on');
+}
+function closeInvModal(){document.getElementById('inv-modal').classList.remove('on');}
+
+function renderInvItems(){
+  const checked=invItemsFiltered.filter(x=>x.checked).length;
+  document.getElementById('inv-progress').textContent=`${checked} / ${invItemsFiltered.length} 已核查`;
+  document.getElementById('inv-items').innerHTML=invItemsFiltered.length?
+    invItemsFiltered.map(x=>`<div class="inv-item ${x.checked?'checked':''}">
+      <input type="checkbox" class="inv-check" ${x.checked?'checked':''} onchange="checkItem(${x.asset_id},this.checked)"/>
+      <div class="inv-info">
+        <div><span class="inv-no">${x.asset_no}</span> <strong>${x.name}</strong></div>
+        <div style="color:var(--t2);font-size:11px">${x.assigned_to||'未分配'} · ${x.location||'位置未知'}</div>
+      </div>
+      <span class="badge ${ST_CLS[x.asset_status]}">${ST_LBL[x.asset_status]}</span>
+      ${x.checked?`<span style="font-size:11px;color:var(--t2)">${x.checked_by||''}</span>`:''}
+    </div>`).join(''):'<div class="empty">暂无资产</div>';
+}
+
+async function checkItem(assetId, checked){
+  if(!checked)return; // 只支持勾选，不支持取消
+  await fetch(`/api/inventories/${currentInvId}/check/${assetId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const item=invItems.find(x=>x.asset_id===assetId);
+  if(item){item.checked=1;item.checked_by=currentUser.display_name;}
+  const fi=invItemsFiltered.find(x=>x.asset_id===assetId);
+  if(fi){fi.checked=1;fi.checked_by=currentUser.display_name;}
+  renderInvItems();
+}
+
+function filterInvItems(q){
+  document.getElementById('inv-search').value=q;
+  invItemsFiltered=q?invItems.filter(x=>x.name.includes(q)||x.asset_no.includes(q)):([...invItems]);
+  renderInvItems();
+}
+function showUnchecked(){
+  invItemsFiltered=invItems.filter(x=>!x.checked);
+  renderInvItems();
+}
+
+async function finishInventory(){
+  if(!confirm('确认结束本次盘点？')) return;
+  await fetch('/api/inventories/'+currentInvId+'/finish',{method:'POST'});
+  closeInvModal(); loadInventories();
+}
+
+// ── Disposals ──
+async function loadDisposals(){
+  const rows=await fetch('/api/disposals').then(r=>r.json());
+  const catMap=CAT_LBL;
+  document.getElementById('disposal-list').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td class="mono">${r.asset_no}</td>
+    <td>${r.name}</td>
+    <td><span class="badge ${CAT_CLS[r.category]}">${catMap[r.category]||r.category}</span></td>
+    <td>${r.reason||'—'}</td>
+    <td>${r.handled_by||'—'}</td>
+    <td style="color:var(--t2);font-size:11px">${r.disposal_date||r.created_at?.slice(0,10)||'—'}</td>
+    <td style="color:var(--t2);font-size:11px;max-width:160px">${r.notes||'—'}</td>
+  </tr>`).join(''):'<tr><td colspan="7" class="empty">暂无报废记录</td></tr>';
+}
+
+// ── Users ──
+async function loadUsers(){
+  const r=await fetch('/api/users');
+  allUsers=await r.json();
+  populateOwnerSelect();
+  renderUsers();
+}
+function populateOwnerSelect(){
+  const sel=document.getElementById('m-owner');
+  sel.innerHTML='<option value="">未分配</option>'+allUsers.map(u=>`<option value="${u.display_name}">${u.display_name}</option>`).join('');
+}
+function renderUsers(){
+  const tb=document.getElementById('user-list');
+  if(!tb)return;
+  tb.innerHTML=allUsers.map(u=>`<tr>
+    <td class="mono">${u.username}</td>
+    <td>${u.display_name}</td>
+    <td><span class="badge ${u.role==='admin'?'b-admin':'b-member'}">${u.role==='admin'?'管理员':'成员'}</span></td>
+    <td style="color:var(--t2);font-size:11px">${(u.created_at||'').slice(0,10)}</td>
+    <td>${currentUser.role==='admin'?
+      `<button class="btn btn-sm" onclick="openEditUser(${u.id})">编辑</button>`+
+      (u.id!==currentUser.id
+        ? `<button class="btn btn-sm btn-d" onclick="delUser(${u.id})">删除</button>`
+        : `<button class="btn btn-sm" disabled title="不能删除自己的账号" style="opacity:.35;cursor:not-allowed">删除</button>`)
+      :''}</td>
+  </tr>`).join('');
+}
+function openNewUser(){
+  editUserId=null;
+  document.getElementById('um-h').textContent='新增成员';
+  ['um-u','um-d','um-p'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('um-u').disabled=false;
+  document.getElementById('um-r').value='member';
+  document.getElementById('um-ph').textContent='';
+  document.getElementById('user-modal').classList.add('on');
+}
+function openEditUser(id){
+  editUserId=id;
+  const u=allUsers.find(x=>x.id===id);
+  document.getElementById('um-h').textContent='编辑成员';
+  document.getElementById('um-u').value=u.username;
+  document.getElementById('um-u').disabled=true;
+  document.getElementById('um-d').value=u.display_name;
+  document.getElementById('um-r').value=u.role;
+  document.getElementById('um-p').value='';
+  document.getElementById('um-ph').textContent='（留空不改密码）';
+  document.getElementById('user-modal').classList.add('on');
+}
+function closeUserModal(){document.getElementById('user-modal').classList.remove('on');}
+async function saveUser(){
+  const body={username:document.getElementById('um-u').value.trim(),display_name:document.getElementById('um-d').value.trim(),role:document.getElementById('um-r').value,password:document.getElementById('um-p').value};
+  if(!editUserId&&(!body.username||!body.password))return alert('用户名和密码必填');
+  if(!body.display_name)return alert('显示名称必填');
+  const r=await fetch(editUserId?'/api/users/'+editUserId:'/api/users',{method:editUserId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const d=await r.json();alert(d.error);return;}
+  closeUserModal(); loadUsers();
+}
+async function delUser(id){
+  if(!confirm('确定删除该成员？'))return;
+  const r=await fetch('/api/users/'+id,{method:'DELETE'});
+  const d=await r.json();
+  if(!r.ok){alert(d.error||'删除失败');return;}
+  loadUsers();
+}
+
+// Mobile scan landing: /asset/:id
+if(location.pathname.startsWith('/asset/')){
+  const id=location.pathname.split('/').pop();
+  checkSession().then(()=>{ if(currentUser){ showTab('assets',document.querySelector('.tab')); openPanel(+id); } });
+}
+
+// ── Mobile vs desktop navigation ──
+const isMobile=()=>window.innerWidth<=768;
+function handleNew(){
+  if(isMobile()) window.location.href='/asset-form.html';
+  else openNew();
+}
+function handleRowClick(id){
+  if(isMobile()) window.location.href='/asset/'+id;
+  else openPanel(id);
+}
+function handleEdit(id){
+  if(isMobile()) window.location.href='/asset-form.html?id='+id;
+  else openEdit(id);
+}
+
+// ── Modal photo ──
+let modalPhotoFile = null;
+let modalPhotoClear = false; // flag to delete existing photo on save
+
+function previewModalPhoto(input){
+  const file = input.files[0];
+  if(!file) return;
+  modalPhotoFile = file;
+  modalPhotoClear = false;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('m-img-thumb').src = e.target.result;
+    document.getElementById('m-img-preview').style.display = '';
+    document.getElementById('m-img-label').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function clearModalPhoto(){
+  modalPhotoFile = null;
+  modalPhotoClear = true;
+  document.getElementById('m-img-preview').style.display = 'none';
+  document.getElementById('m-img-label').style.display = '';
+  document.getElementById('m-img-input').value = '';
+  document.getElementById('m-img-thumb').src = '';
+}
+function resetModalPhoto(existingImg){
+  modalPhotoFile = null;
+  modalPhotoClear = false;
+  document.getElementById('m-img-input').value = '';
+  if(existingImg){
+    document.getElementById('m-img-thumb').src = existingImg + '?t=' + Date.now();
+    document.getElementById('m-img-preview').style.display = '';
+    document.getElementById('m-img-label').style.display = 'none';
+  } else {
+    document.getElementById('m-img-preview').style.display = 'none';
+    document.getElementById('m-img-label').style.display = '';
+  }
+}
+async function uploadModalPhoto(assetId){
+  if(modalPhotoClear){
+    await fetch('/api/assets/image/'+assetId, {method:'DELETE'});
+    return;
+  }
+  if(!modalPhotoFile) return;
+  const ext = modalPhotoFile.name.split('.').pop().toLowerCase() || 'jpg';
+  const buf = await modalPhotoFile.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = ''; for(let i=0;i<bytes.byteLength;i++) bin+=String.fromCharCode(bytes[i]);
+  await fetch('/api/assets/image/'+assetId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:btoa(bin),ext})});
+}
+
+// ── Panel image ──
+function renderPanelImage(imgPath){
+  const img=document.getElementById('p-img');
+  const del=document.getElementById('p-img-del');
+  const lbl=document.getElementById('p-img-lbl');
+  if(imgPath){
+    img.src=imgPath+'?t='+Date.now();img.style.display='block';
+    del.style.display='';lbl.textContent='更换图片';
+  }else{
+    img.style.display='none';img.src='';
+    del.style.display='none';lbl.textContent='上传图片';
+  }
+}
+async function uploadPanelImage(input){
+  if(!panelId||!input.files[0])return;
+  const file=input.files[0];
+  const ext=file.name.split('.').pop().toLowerCase()||'jpg';
+  const buf=await file.arrayBuffer();
+  const bytes=new Uint8Array(buf);
+  let bin='';for(let i=0;i<bytes.byteLength;i++)bin+=String.fromCharCode(bytes[i]);
+  const r=await fetch('/api/assets/image/'+panelId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:btoa(bin),ext})});
+  const d=await r.json();
+  if(r.ok){renderPanelImage(d.image);const a=allAssets.find(x=>x.id===panelId);if(a)a.image=d.image;}
+  else alert(d.error||'上传失败');
+  input.value='';
+}
+async function deletePanelImage(){
+  if(!panelId||!confirm('确定删除这张图片？'))return;
+  await fetch('/api/assets/image/'+panelId,{method:'DELETE'});
+  renderPanelImage(null);
+  const a=allAssets.find(x=>x.id===panelId);if(a)a.image=null;
+}
+
+// ── Onboarding ──
+function closeOnboarding(){
+  document.getElementById('onboarding').classList.remove('on');
+}
+
+// ── Import ──
+function openImportModal(){
+  document.getElementById('import-msg').textContent='';
+  document.getElementById('import-msg').style.color='';
+  document.getElementById('import-file').value='';
+  document.getElementById('import-modal').classList.add('on');
+}
+function closeImportModal(){document.getElementById('import-modal').classList.remove('on');}
+async function doImport(){
+  const file=document.getElementById('import-file').files[0];
+  if(!file)return alert('请先选择 Excel 文件');
+  const msgEl=document.getElementById('import-msg');
+  msgEl.style.color='var(--t2)';msgEl.textContent='正在解析文件…';
+  const buf=await file.arrayBuffer();
+  const bytes=new Uint8Array(buf);
+  let bin='';for(let i=0;i<bytes.byteLength;i++)bin+=String.fromCharCode(bytes[i]);
+  const r=await fetch('/api/assets/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:btoa(bin)})});
+  const d=await r.json();
+  if(!r.ok){msgEl.style.color='var(--red)';msgEl.textContent=d.error;return;}
+  msgEl.style.color='var(--green)';
+  msgEl.textContent=`✓ 成功导入 ${d.count} 条资产${d.errors?.length?' · '+d.errors.length+'条跳过':''}`;
+  await loadAssets();loadCounts();
+  setTimeout(()=>closeImportModal(),2200);
+}
+
+// ── Prebatch (pre-create placeholder assets) ──
+function openPrebatchModal(){
+  document.getElementById('pb-msg').textContent='';
+  document.getElementById('pb-count').value='5';
+  document.getElementById('prebatch-modal').classList.add('on');
+}
+function closePrebatchModal(){document.getElementById('prebatch-modal').classList.remove('on');}
+async function doPrebatch(){
+  const category=document.getElementById('pb-cat').value;
+  const count=parseInt(document.getElementById('pb-count').value)||1;
+  const msgEl=document.getElementById('pb-msg');
+  msgEl.textContent='正在创建…';
+  const r=await fetch('/api/assets/prebatch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category,count})});
+  const d=await r.json();
+  if(!r.ok){msgEl.style.color='var(--red)';msgEl.textContent=d.error;return;}
+  msgEl.style.color='var(--green)';
+  msgEl.textContent=`✓ 已创建 ${d.ids.length} 个占位资产，正在打开标签页…`;
+  await loadAssets();loadCounts();
+  setTimeout(()=>{
+    closePrebatchModal();
+    window.open('/api/assets/labels?ids='+d.ids.join(','),'_blank');
+  },800);
+}
+
+// ── Batch label print ──
+function printLabels(){
+  const ids=allAssets.map(a=>a.id).join(',');
+  window.open('/api/assets/labels'+(ids?'?ids='+ids:''),'_blank');
+}
+
+// ── SN auto-generate ──
+function genSN(){
+  const cat = document.getElementById('m-cat').value;
+  const prefix = {computer:'PC',monitor:'MN',storage:'ST',tool:'TL',recovery:'RC'}[cat]||'AS';
+  const ts = Date.now().toString(36).toUpperCase().slice(-5);
+  const rnd = Math.random().toString(36).toUpperCase().slice(2,5);
+  document.getElementById('m-serial').value = `${prefix}-${ts}${rnd}`;
+}
+
+// ── Mobile sidebar toggle ──
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const bd=document.getElementById('sidebar-backdrop');
+  const open=sb.classList.toggle('mob-open');
+  bd.classList.toggle('on',open);
+}
+function closeSidebarMob(){
+  if(window.innerWidth<=768){
+    document.getElementById('sidebar').classList.remove('mob-open');
+    document.getElementById('sidebar-backdrop').classList.remove('on');
+  }
+}
+
+// Patch setNav / setStatus to close sidebar on mobile
+const _origSetNav=setNav;
+setNav=function(el,title,cat){_origSetNav(el,title,cat);closeSidebarMob();};
+const _origSetStatus=setStatus;
+setStatus=function(el,title,st){_origSetStatus(el,title,st);closeSidebarMob();};
+
+checkSession();
+
+window.addEventListener('pageshow', () => {
+  if(document.getElementById('app').style.display === 'flex'){
+    loadAssets();
+    loadCounts();
+  } else {
+    checkSession();
+  }
+});
+</script>
+</body>
+</html>

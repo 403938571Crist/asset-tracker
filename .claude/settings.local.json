@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm rebuild:*)",
+      "Bash(npm install:*)",
+      "Bash(node server.js)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill /PID 27044 /F)",
+      "Bash(taskkill //PID 27044 //F)",
+      "Bash(taskkill //PID 32932 //F)",
+      "Bash(taskkill //PID 25288 //F)",
+      "Bash(taskkill //PID 24468 //F)",
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(python -c \":*)",
+      "Bash(taskkill //PID 20392 //F)",
+      "Bash(node -e \":*)",
+      "Bash(taskkill //PID 50712 //F)",
+      "Bash(taskkill //PID 28396 //F)",
+      "Bash(node -e \"const os=require\\(''os''\\);const n=os.networkInterfaces\\(\\);for\\(const[k,v]of Object.entries\\(n\\)\\){for\\(const i of v\\){if\\(i.family===''IPv4''\\)console.log\\(k,i.address,i.internal?''\\(internal\\)'':''''\\);}}\")",
+      "Bash(taskkill //PID 48416 //F)",
+      "Bash(taskkill //PID 52000 //F)",
+      "Bash(taskkill //PID 49376 //F)",
+      "Bash(taskkill //PID 19076 //F)",
+      "Bash(taskkill //PID 8620 //F)",
+      "Bash(curl -s http://localhost:2999/api/auth/me)",
+      "Bash(curl -s -c /tmp/cook.txt -b /tmp/cook.txt -X POST http://localhost:2999/api/auth/login -H \"Content-Type: application/json\" -d '{\"\"username\"\":\"\"admin\"\",\"\"password\"\":\"\"admin123\"\"}')",
+      "Bash(curl -s -c /tmp/cook.txt -b /tmp/cook.txt http://localhost:2999/api/assets)",
+      "Bash(curl -s -c /tmp/cook.txt -b /tmp/cook.txt \"http://localhost:2999/api/assets?q=ST-001\")",
+      "Bash(python -c \"import sys,json; data=json.load\\(sys.stdin\\); print\\(json.dumps\\(data[:3], indent=2, ensure_ascii=False\\)\\)\")",
+      "Bash(curl -s -c /tmp/cook.txt -b /tmp/cook.txt -X DELETE http://localhost:2999/api/assets/1)",
+      "Bash(curl -s -c /tmp/cook2.txt -b /tmp/cook2.txt -X DELETE http://localhost:2999/api/assets/1)",
+      "Bash(ls /d/mrt_web/asset-tracker/*.db)"
+    ]
+  }
+}

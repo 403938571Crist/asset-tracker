@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)">
+<title>资产录入</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#ededea;
+  --t:#1a1a18;--t2:#6b6a65;--t3:#9b9a94;
+  --bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.18);
+  --r:12px;--blue:#185FA5;--red:#A32D2D;--red-bg:#FCEBEB;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#232320;--bg3:#2c2c28;
+  --t:#e8e6de;--t2:#9b9a94;--t3:#6b6a65;
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.18);
+  --blue:#85B7EB;--red:#F09595;--red-bg:#3A1212;
+  --green:#97C459;--green-bg:#0E2204;
+}}
+html{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg2);color:var(--t);
+  padding:calc(10px + var(--safe-t)) 0 calc(20px + var(--safe-b));}
+
+/* Nav */
+.nav{display:flex;align-items:center;gap:10px;padding:8px 16px 12px;position:sticky;top:0;background:var(--bg2);z-index:10}
+.nav-back{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:var(--r);background:var(--bg);border:0.5px solid var(--bd2);color:var(--t2);font-size:13px;cursor:pointer;text-decoration:none}
+.nav-title{font-size:16px;font-weight:600;flex:1}
+
+/* Card */
+.card{background:var(--bg);border-radius:var(--r);margin:0 14px 12px;overflow:hidden}
+.card-title{font-size:11px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px 8px}
+
+/* Field */
+.field{padding:0 14px 12px}
+.field label{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:var(--r);
+  border:0.5px solid var(--bd2);background:var(--bg2);
+  color:var(--t);font-size:16px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;transition:border-color .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);background:var(--bg)}
+.field textarea{min-height:88px;resize:vertical;font-size:15px}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6a65' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:0 14px 12px}
+.row2 .field{padding:0}
+
+/* Gen SN btn */
+.gen-btn{font-size:11px;padding:2px 8px;border-radius:5px;border:0.5px solid var(--bd2);background:var(--bg2);color:var(--t2);cursor:pointer;white-space:nowrap}
+
+/* Photo */
+.photo-wrap{padding:0 14px 12px}
+.photo-preview{position:relative;margin-bottom:8px;display:none}
+.photo-preview img{width:100%;max-height:220px;object-fit:contain;border-radius:var(--r);border:0.5px solid var(--bd)}
+.photo-del{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.photo-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border:0.5px dashed var(--bd2);border-radius:var(--r);cursor:pointer;background:var(--bg2);color:var(--t2);font-size:14px;width:100%}
+
+/* Bottom actions */
+.actions{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.btn-primary{width:100%;padding:15px;border-radius:var(--r);font-size:16px;font-weight:500;cursor:pointer;border:none;background:var(--t);color:var(--bg);transition:opacity .15s}
+.btn-primary:active{opacity:.75}
+.btn-secondary{width:100%;padding:14px;border-radius:var(--r);font-size:15px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg);color:var(--t)}
+.btn-danger{border-color:var(--red);color:var(--red)}
+
+/* Toast */
+#toast{position:fixed;bottom:calc(24px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(20px);background:var(--t);color:var(--bg);padding:12px 22px;border-radius:99px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;z-index:999}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div class="nav">
+  <a class="nav-back" href="/" id="back-btn">← 返回</a>
+  <span class="nav-title" id="page-title">新增资产</span>
+</div>
+
+<!-- 基本信息 -->
+<div class="card">
+  <div class="card-title">基本信息</div>
+  <div class="field">
+    <label>资产名称 <span style="color:var(--red)">*</span></label>
+    <input id="f-name" type="text" placeholder="如：西数 4TB 机械硬盘"/>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>大类 <span style="color:var(--red)">*</span></label>
+      <select id="f-cat" onchange="updateSubCat()">
+        <option value="computer">电脑/笔记本</option>
+        <option value="monitor">显示器/外设</option>
+        <option value="storage">硬盘/存储</option>
+        <option value="tool">其他设备</option>
+        <option value="recovery">数据恢复设备</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>子类</label>
+      <select id="f-subcat"></select>
+    </div>
+  </div>
+  <div class="field">
+    <label>数量</label>
+    <input id="f-qty" type="number" min="1" step="1" value="1" placeholder="1"/>
+  </div>
+  <div class="row2">
+    <div class="field">
+      <label>品牌</label>
+      <input id="f-brand" type="text" placeholder="如：西数"/>
+    </div>
+    <div class="field">
+      <label>型号</label>
+      <input id="f-model" type="text" placeholder="如：WD40EZAZ"/>
+    </div>
+  </div>
+  <div class="field">
+    <label>序列号 SN <button type="button" class="gen-btn" onclick="genSN()">自动生成</button></label>
+    <input id="f-serial" type="text" placeholder="厂商序列号或自动生成"/>
+  </div>
+</div>
+
+<!-- 使用信息 -->
+<div class="card">
+  <div class="card-title">使用信息</div>
+  <div class="row2">
+    <div class="field">
+      <label>状态</label>
+      <select id="f-status">
+        <option value="in_use">使用中</option>
+        <option value="idle">闲置</option>
+        <option value="repair">维修中</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>使用人</label>
+      <select id="f-owner"></select>
+    </div>
+  </div>
+  <div class="field">
+    <label>存放位置</label>
+    <input id="f-loc" type="text" placeholder="如：实验室A柜"/>
+  </div>
+</div>
+
+<!-- 购置信息 -->
+<div class="card">
+  <div class="card-title">购置信息（可选）</div>
+  <div class="row2">
+    <div class="field">
+      <label>购入日期</label>
+      <input id="f-date" type="date"/>
+    </div>
+    <div class="field">
+      <label>购入价格 (¥)</label>
+      <input id="f-price" type="number" placeholder="0"/>
+    </div>
+  </div>
+  <div class="field">
+    <label>备注</label>
+    <textarea id="f-notes" placeholder="其他说明..."></textarea>
+  </div>
+</div>
+
+<!-- 设备图片 -->
+<div class="card">
+  <div class="card-title">设备图片（可选）</div>
+  <div class="photo-wrap">
+    <div class="photo-preview" id="photo-preview">
+      <img id="photo-thumb"/>
+      <button class="photo-del" onclick="clearPhoto()">×</button>
+    </div>
+    <label class="photo-btn" id="photo-label">
+      📷 拍照 / 选择图片
+      <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="previewPhoto(this)"/>
+    </label>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="actions">
+  <button class="btn-primary" id="save-btn" onclick="save()">保存</button>
+  <button id="delete-btn" class="btn-secondary btn-danger" style="display:none" onclick="deleteAsset()">删除此资产</button>
+  <button class="btn-secondary" onclick="history.back()">取消</button>
+</div>
+
+<script>
+const SUB_CATS={
+  computer:['台式机','笔记本','工作站','其他'],
+  monitor:['显示器','键盘','鼠标','音箱','摄像头','其他外设'],
+  storage:['机械硬盘','固态硬盘','NVMe','移动硬盘','U盘','磁带','其他'],
+  tool:['显微镜','防静电设备','工具箱','其他'],
+  recovery:['MRT二口卡','MRT五口卡','MRT六口卡','PC-3000','其他恢复设备']
+};
+
+let editId=null,photoFile=null,photoClear=false,currentUser=null;
+
+function normalizeQuantity(value){
+  const n=parseInt(value,10);
+  return Number.isFinite(n)&&n>0?n:1;
+}
+
+async function init(){
+  // Auth check
+  const me=await fetch('/api/auth/me');
+  if(!me.ok){window.location.href='/';return;}
+  currentUser=await me.json();
+
+  // Load users for owner dropdown
+  const users=await fetch('/api/users').then(r=>r.json());
+  const sel=document.getElementById('f-owner');
+  sel.innerHTML='<option value="">未分配</option>'+users.map(u=>`<option value="${u.display_name}">${u.display_name}</option>`).join('');
+
+  // Check if edit mode
+  const params=new URLSearchParams(location.search);
+  editId=params.get('id')?+params.get('id'):null;
+
+  if(editId){
+    document.getElementById('page-title').textContent='编辑资产';
+    document.title='编辑资产';
+    if(currentUser.role==='admin') document.getElementById('delete-btn').style.display='';
+    const a=await fetch('/api/assets/'+editId).then(r=>r.json());
+    document.getElementById('f-name').value=a.name||'';
+    document.getElementById('f-cat').value=a.category||'storage';
+    updateSubCat();
+    document.getElementById('f-subcat').value=a.sub_category||'';
+    document.getElementById('f-qty').value=normalizeQuantity(a.quantity);
+    document.getElementById('f-brand').value=a.brand||'';
+    document.getElementById('f-model').value=a.model||'';
+    document.getElementById('f-serial').value=a.serial_no||'';
+    document.getElementById('f-status').value=a.status||'in_use';
+    document.getElementById('f-owner').value=a.assigned_to||'';
+    document.getElementById('f-loc').value=a.location||'';
+    document.getElementById('f-date').value=a.purchase_date||'';
+    document.getElementById('f-price').value=a.purchase_price||'';
+    document.getElementById('f-notes').value=a.notes||'';
+    if(a.image){
+      document.getElementById('photo-thumb').src=a.image+'?t='+Date.now();
+      document.getElementById('photo-preview').style.display='';
+      document.getElementById('photo-label').style.display='none';
+    }
+  } else {
+    document.getElementById('page-title').textContent='新增资产';
+    document.title='新增资产';
+    updateSubCat();
+  }
+}
+
+function updateSubCat(){
+  const cat=document.getElementById('f-cat').value;
+  const subs=SUB_CATS[cat]||[];
+  document.getElementById('f-subcat').innerHTML=subs.map(s=>`<option>${s}</option>`).join('');
+}
+
+function genSN(){
+  const cat=document.getElementById('f-cat').value;
+  const prefix={computer:'PC',monitor:'MN',storage:'ST',tool:'TL',recovery:'RC'}[cat]||'AS';
+  const ts=Date.now().toString(36).toUpperCase().slice(-5);
+  const rnd=Math.random().toString(36).toUpperCase().slice(2,5);
+  document.getElementById('f-serial').value=`${prefix}-${ts}${rnd}`;
+}
+
+function previewPhoto(input){
+  const file=input.files[0];if(!file)return;
+  photoFile=file;photoClear=false;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('photo-thumb').src=e.target.result;
+    document.getElementById('photo-preview').style.display='';
+    document.getElementById('photo-label').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhoto(){
+  photoFile=null;photoClear=true;
+  document.getElementById('photo-preview').style.display='none';
+  document.getElementById('photo-label').style.display='';
+  document.getElementById('photo-input').value='';
+}
+
+function toast(msg,err=false){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='show'+(err?' err':'');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2500);
+}
+
+async function uploadPhoto(assetId){
+  if(photoClear){await fetch('/api/assets/image/'+assetId,{method:'DELETE'});return;}
+  if(!photoFile)return;
+  const ext=photoFile.name.split('.').pop().toLowerCase()||'jpg';
+  const buf=await photoFile.arrayBuffer();
+  const bytes=new Uint8Array(buf);
+  let bin='';for(let i=0;i<bytes.byteLength;i++)bin+=String.fromCharCode(bytes[i]);
+  await fetch('/api/assets/image/'+assetId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:btoa(bin),ext})});
+}
+
+async function save(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('名称不能为空',true);document.getElementById('f-name').focus();return;}
+  const btn=document.getElementById('save-btn');
+  btn.textContent='保存中…';btn.disabled=true;
+  const body={
+    name,
+    category:document.getElementById('f-cat').value,
+    sub_category:document.getElementById('f-subcat').value,
+    quantity:normalizeQuantity(document.getElementById('f-qty').value),
+    brand:document.getElementById('f-brand').value.trim(),
+    model:document.getElementById('f-model').value.trim(),
+    serial_no:document.getElementById('f-serial').value.trim(),
+    status:document.getElementById('f-status').value,
+    assigned_to:document.getElementById('f-owner').value,
+    location:document.getElementById('f-loc').value.trim(),
+    purchase_date:document.getElementById('f-date').value,
+    purchase_price:document.getElementById('f-price').value||null,
+    notes:document.getElementById('f-notes').value.trim(),
+  };
+  const url=editId?'/api/assets/'+editId:'/api/assets';
+  const r=await fetch(url,{method:editId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const d=await r.json();toast(d.error||'保存失败',true);btn.textContent='保存';btn.disabled=false;return;}
+  const saved=await r.json();
+  const savedId=editId||saved.id;
+  await uploadPhoto(savedId);
+  toast('✓ 保存成功');
+  setTimeout(()=>window.location.replace('/?refresh='+Date.now()),300);
+}
+
+async function deleteAsset(){
+  if(!editId||!confirm('确定删除此资产？操作不可撤销。'))return;
+  const r=await fetch('/api/assets/'+editId,{method:'DELETE'});
+  if(!r.ok){const d=await r.json();toast(d.error||'删除失败',true);return;}
+  window.location.replace('/?refresh='+Date.now());
+}
+
+init();
+</script>
+</body>
+</html>

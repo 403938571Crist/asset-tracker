@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)">
+<title>资产扫码</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#ededea;
+  --t:#1a1a18;--t2:#6b6a65;--t3:#9b9a94;
+  --bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.18);
+  --r:12px;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --gray:#5F5E5A;--gray-bg:#F1EFE8;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#232320;--bg3:#2c2c28;
+  --t:#e8e6de;--t2:#9b9a94;--t3:#6b6a65;
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.18);
+  --green:#97C459;--green-bg:#0E2204;
+  --amber:#EF9F27;--amber-bg:#2E1800;
+  --red:#F09595;--red-bg:#3A1212;
+  --blue:#85B7EB;--blue-bg:#0C2A4A;
+  --gray:#B4B2A9;--gray-bg:#2A2A26;
+}}
+
+html{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg2);min-height:100%;
+  padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+  color:var(--t);
+}
+
+/* ── Navbar ── */
+.nav{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:16px;
+}
+.nav-back{
+  display:flex;align-items:center;gap:5px;
+  padding:8px 12px;border-radius:var(--r);
+  background:var(--bg);border:0.5px solid var(--bd2);
+  color:var(--t2);font-size:13px;cursor:pointer;
+  text-decoration:none;
+}
+.nav-title{font-size:15px;font-weight:500;flex:1}
+
+/* ── Card ── */
+.card{
+  background:var(--bg);border:0.5px solid var(--bd2);
+  border-radius:var(--r);padding:16px;margin-bottom:12px;
+}
+
+/* ── Asset header ── */
+.asset-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.asset-name{font-size:19px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.asset-no{font-family:monospace;font-size:12px;color:var(--t2)}
+.badge{
+  display:inline-flex;align-items:center;padding:4px 10px;
+  border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap;flex-shrink:0
+}
+.b-ok{background:var(--green-bg);color:var(--green)}
+.b-warn{background:var(--amber-bg);color:var(--amber)}
+.b-err{background:var(--red-bg);color:var(--red)}
+.b-idle{background:var(--gray-bg);color:var(--gray)}
+
+/* ── Info rows ── */
+.info-list{display:flex;flex-direction:column;gap:9px}
+.info-row{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.info-label{
+  color:var(--t2);font-size:12px;flex-shrink:0;
+  width:72px;padding-top:1px
+}
+.info-val{font-weight:500;word-break:break-all}
+.info-val.mono{font-family:monospace;font-size:13px}
+
+/* Copy SN button */
+.copy-btn{
+  display:inline-flex;align-items:center;gap:3px;
+  margin-left:6px;padding:2px 7px;border-radius:6px;
+  border:0.5px solid var(--bd2);background:var(--bg2);
+  color:var(--t2);font-size:11px;cursor:pointer;
+  vertical-align:middle;flex-shrink:0
+}
+
+/* ── Divider ── */
+.divider{height:0.5px;background:var(--bd);margin:14px -16px}
+
+/* ── Form ── */
+.form-title{font-size:13px;font-weight:500;color:var(--t2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--t2);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:var(--r);
+  border:0.5px solid var(--bd2);background:var(--bg2);
+  color:var(--t);font-size:16px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--blue);background:var(--bg)
+}
+.field textarea{min-height:80px;resize:vertical}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6a65' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+
+/* ── Buttons ── */
+.btn-primary{
+  width:100%;padding:15px;border-radius:var(--r);
+  font-size:16px;font-weight:500;cursor:pointer;
+  border:none;background:var(--t);color:var(--bg);
+  margin-bottom:10px;transition:opacity .15s;
+}
+.btn-primary:active{opacity:.75}
+.btn-secondary{
+  width:100%;padding:14px;border-radius:var(--r);
+  font-size:15px;font-weight:400;cursor:pointer;
+  border:0.5px solid var(--bd2);background:var(--bg);
+  color:var(--t);transition:background .15s;
+}
+.btn-secondary:active{background:var(--bg2)}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;bottom:calc(24px + var(--safe-b));left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--t);color:var(--bg);
+  padding:12px 22px;border-radius:99px;font-size:14px;
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .2s,transform .2s;z-index:999;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red);color:#fff}
+
+/* ── Login ── */
+#login-block{display:none}
+.login-logo{text-align:center;padding:30px 0 20px;font-size:28px}
+.login-title{text-align:center;font-size:18px;font-weight:600;margin-bottom:4px}
+.login-sub{text-align:center;font-size:13px;color:var(--t2);margin-bottom:24px}
+
+/* ── Loading ── */
+.loading{text-align:center;padding:50px 20px;color:var(--t2);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- Loading -->
+<div id="loading-block" class="loading">加载中…</div>
+
+<!-- Login -->
+<div id="login-block">
+  <div class="login-logo">📦</div>
+  <div class="login-title">资产管理</div>
+  <div class="login-sub">扫码查询 · 请先登录</div>
+  <div class="card">
+    <div class="field"><label>用户名</label><input id="l-u" type="text" autocomplete="username" inputmode="text"/></div>
+    <div class="field"><label>密码</label><input id="l-p" type="password" autocomplete="current-password"/></div>
+    <div id="l-err" style="color:var(--red);font-size:13px;min-height:20px;margin-bottom:10px"></div>
+    <button class="btn-primary" onclick="doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- Asset -->
+<div id="asset-block" style="display:none">
+  <nav class="nav">
+    <a class="nav-back" href="/">← 主页</a>
+    <span class="nav-title">资产详情</span>
+  </nav>
+
+  <!-- Incomplete asset banner (shown when brand+model+SN all empty) -->
+  <div id="incomplete-banner" style="display:none;margin:12px 16px 0;padding:14px 16px;background:linear-gradient(135deg,#ff9500,#ff6b00);border-radius:12px;color:#fff">
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px">📝 此设备信息待完善</div>
+    <div style="font-size:13px;opacity:.9;margin-bottom:12px">该标签已预建，请补录品牌、型号、序列号等信息</div>
+    <a id="complete-link" href="#" style="display:block;text-align:center;padding:12px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);border-radius:8px;color:#fff;text-decoration:none;font-size:15px;font-weight:600">立即完善资产信息 →</a>
+  </div>
+
+  <!-- Info card -->
+  <div class="card">
+    <div class="asset-header">
+      <div style="flex:1;min-width:0">
+        <div class="asset-name" id="a-name"></div>
+        <div class="asset-no" id="a-no"></div>
+      </div>
+      <div id="a-st" style="padding-top:2px"></div>
+    </div>
+    <div class="info-list">
+      <div class="info-row"><span class="info-label">分类</span><span class="info-val" id="a-cat"></span></div>
+      <div class="info-row"><span class="info-label">品牌/型号</span><span class="info-val" id="a-model"></span></div>
+      <div class="info-row" id="a-sn-row" style="display:none">
+        <span class="info-label">序列号</span>
+        <span class="info-val mono" id="a-sn"></span>
+        <button class="copy-btn" onclick="copySN()" id="copy-sn-btn">复制</button>
+      </div>
+      <div class="info-row"><span class="info-label">使用人</span><span class="info-val" id="a-owner"></span></div>
+      <div class="info-row"><span class="info-label">位置</span><span class="info-val" id="a-loc"></span></div>
+      <div class="info-row"><span class="info-label">数量</span><span class="info-val" id="a-qty"></span></div>
+    </div>
+  </div>
+
+  <!-- Admin actions (shown only for admin) -->
+  <div class="card" id="admin-card" style="display:none">
+    <div style="font-size:12px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">管理员操作</div>
+    <a id="edit-link" href="#" class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px;padding:14px;border-radius:var(--r);font-size:15px;font-weight:500;background:var(--t);color:var(--bg)">✏️ 编辑资产信息</a>
+    <button id="dispose-btn" onclick="doDispose()" style="width:100%;padding:13px;border-radius:var(--r);font-size:15px;cursor:pointer;border:0.5px solid var(--bd2);background:var(--bg);color:var(--red)">报废此资产</button>
+  </div>
+
+  <!-- Photo card -->
+  <div class="card" id="photo-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:12px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;flex:1">设备图片</span>
+      <label style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--r);border:0.5px solid var(--bd2);background:var(--bg2);color:var(--t);font-size:13px;cursor:pointer">
+        📷 <span id="photo-lbl">拍照/上传</span>
+        <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="uploadPhoto(this)"/>
+      </label>
+      <button id="photo-del" onclick="deletePhoto()" style="display:none;padding:7px 12px;border-radius:var(--r);border:0.5px solid var(--bd2);background:var(--bg2);color:var(--red);font-size:13px;cursor:pointer">删除</button>
+    </div>
+    <img id="photo-img" style="display:none;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r);border:0.5px solid var(--bd);cursor:zoom-in" onclick="window.open(this.src,'_blank')"/>
+    <div id="photo-empty" style="text-align:center;padding:24px;color:var(--t3);font-size:13px;border:0.5px dashed var(--bd2);border-radius:var(--r)">暂无图片，点击「拍照/上传」添加</div>
+  </div>
+
+  <!-- Quick update card -->
+  <div class="card">
+    <div class="form-title">快速更新</div>
+    <div class="field">
+      <label>状态</label>
+      <select id="e-status">
+        <option value="in_use">使用中</option>
+        <option value="idle">闲置</option>
+        <option value="repair">维修中</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>使用人</label>
+      <input id="e-owner" type="text" placeholder="姓名"/>
+    </div>
+    <div class="field">
+      <label>存放位置</label>
+      <input id="e-loc" type="text" placeholder="如：实验室A柜"/>
+    </div>
+    <div class="field">
+      <label>备注（追加）</label>
+      <textarea id="e-notes" placeholder="可追加说明，留空则不追加…"></textarea>
+    </div>
+    <button class="btn-primary" id="save-btn" onclick="saveUpdate()">保存更新</button>
+    <button class="btn-secondary" onclick="window.location.href='/'">返回主页</button>
+  </div>
+</div>
+
+<script>
+const CAT_LBL={computer:'电脑/笔记本',monitor:'显示器/外设',storage:'硬盘/存储',tool:'其他设备',recovery:'数据恢复设备'};
+const ST_LBL={in_use:'使用中',idle:'闲置',repair:'维修中',disposed:'已报废'};
+const ST_CLS={in_use:'b-ok',idle:'b-idle',repair:'b-warn',disposed:'b-err'};
+
+let assetId=null,assetData=null;
+
+function normalizeQuantity(value){
+  const n=parseInt(value,10);
+  return Number.isFinite(n)&&n>0?n:1;
+}
+
+function show(id){['loading-block','login-block','asset-block'].forEach(b=>document.getElementById(b).style.display=b===id?'':'none');}
+
+function toast(msg,err=false){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='show'+(err?' err':'');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2200);
+}
+
+let currentUser=null;
+async function init(){
+  assetId=window.location.pathname.split('/').pop();
+  show('loading-block');
+  const me=await fetch('/api/auth/me');
+  if(!me.ok){show('login-block');return;}
+  currentUser=await me.json();
+  await loadAsset();
+}
+
+async function doLogin(){
+  const btn=document.querySelector('#login-block .btn-primary');
+  btn.textContent='登录中…';btn.disabled=true;
+  const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:document.getElementById('l-u').value.trim(),password:document.getElementById('l-p').value})});
+  const d=await res.json();
+  btn.textContent='登录';btn.disabled=false;
+  if(!res.ok){document.getElementById('l-err').textContent=d.error;return;}
+  document.getElementById('l-err').textContent='';
+  await loadAsset();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const lp=document.getElementById('l-p');
+  const lu=document.getElementById('l-u');
+  if(lp)lp.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  if(lu)lu.addEventListener('keydown',e=>{if(e.key==='Enter')lp.focus();});
+});
+
+async function loadAsset(){
+  show('loading-block');
+  const res=await fetch('/api/assets/'+assetId);
+  if(!res.ok){
+    document.body.innerHTML=`<div style="padding:40px;text-align:center;color:var(--red);font-family:system-ui">
+      <div style="font-size:40px;margin-bottom:12px">⚠️</div>
+      <div style="font-size:16px;font-weight:500">资产不存在</div>
+      <div style="font-size:13px;color:var(--t2);margin-top:6px">编号 ${assetId} 未录入系统</div>
+      <a href="/" style="display:inline-block;margin-top:20px;padding:10px 20px;background:var(--t);color:var(--bg);border-radius:10px;text-decoration:none;font-size:14px">返回主页</a>
+    </div>`;
+    return;
+  }
+  assetData=await res.json();
+  renderAsset();
+  show('asset-block');
+}
+
+function renderPhoto(imgPath){
+  const img=document.getElementById('photo-img');
+  const empty=document.getElementById('photo-empty');
+  const del=document.getElementById('photo-del');
+  const lbl=document.getElementById('photo-lbl');
+  if(imgPath){
+    img.src=imgPath+'?t='+Date.now();img.style.display='block';
+    empty.style.display='none';del.style.display='';lbl.textContent='重新拍照';
+  }else{
+    img.style.display='none';empty.style.display='';del.style.display='none';lbl.textContent='拍照/上传';
+  }
+}
+async function uploadPhoto(input){
+  if(!assetId||!input.files[0])return;
+  const file=input.files[0];
+  const ext=file.name.split('.').pop().toLowerCase()||'jpg';
+  const lbl=document.getElementById('photo-lbl');
+  lbl.textContent='上传中…';
+  const buf=await file.arrayBuffer();
+  const bytes=new Uint8Array(buf);
+  let bin='';for(let i=0;i<bytes.byteLength;i++)bin+=String.fromCharCode(bytes[i]);
+  const r=await fetch('/api/assets/image/'+assetId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:btoa(bin),ext})});
+  const d=await r.json();
+  lbl.textContent='重新拍照';
+  if(r.ok){renderPhoto(d.image);if(assetData)assetData.image=d.image;toast('✓ 图片已上传');}
+  else toast(d.error||'上传失败',true);
+  input.value='';
+}
+async function deletePhoto(){
+  if(!confirm('确定删除这张图片？'))return;
+  await fetch('/api/assets/image/'+assetId,{method:'DELETE'});
+  renderPhoto(null);if(assetData)assetData.image=null;
+  toast('已删除图片');
+}
+
+function renderAsset(){
+  const x=assetData;
+  document.title=x.name+' · 资产扫码';
+  document.getElementById('a-name').textContent=x.name;
+  document.getElementById('a-no').textContent=x.asset_no;
+  document.getElementById('a-cat').textContent=(CAT_LBL[x.category]||x.category)+(x.sub_category?' · '+x.sub_category:'');
+  document.getElementById('a-model').textContent=[x.brand,x.model].filter(Boolean).join(' ')||'—';
+  if(x.serial_no){
+    document.getElementById('a-sn').textContent=x.serial_no;
+    document.getElementById('a-sn-row').style.display='';
+  }
+  document.getElementById('a-owner').textContent=x.assigned_to||'未分配';
+  document.getElementById('a-loc').textContent=x.location||'—';
+  document.getElementById('a-qty').textContent=normalizeQuantity(x.quantity);
+  document.getElementById('a-st').innerHTML=`<span class="badge ${ST_CLS[x.status]||'b-idle'}">${ST_LBL[x.status]||x.status}</span>`;
+  document.getElementById('e-status').value=x.status;
+  document.getElementById('e-owner').value=x.assigned_to||'';
+  document.getElementById('e-loc').value=x.location||'';
+  document.getElementById('e-notes').value='';
+  renderPhoto(x.image||null);
+  // Admin controls
+  if(currentUser?.role==='admin' && x.status!=='disposed'){
+    document.getElementById('admin-card').style.display='';
+    document.getElementById('edit-link').href='/asset-form.html?id='+assetId;
+  }
+  // Incomplete asset banner – shown to everyone when brand+model+SN are all blank
+  const isIncomplete = !x.brand && !x.model && !x.serial_no;
+  const banner = document.getElementById('incomplete-banner');
+  if(isIncomplete){
+    banner.style.display='';
+    document.getElementById('complete-link').href='/asset-form.html?id='+assetId;
+  } else {
+    banner.style.display='none';
+  }
+}
+
+async function doDispose(){
+  if(!confirm('确认报废此资产？'))return;
+  const body={
+    asset_id:+assetId,
+    reason:'其他',
+    disposal_date:new Date().toISOString().slice(0,10),
+    handled_by:currentUser.display_name,
+    notes:''
+  };
+  const r=await fetch('/api/disposals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){toast('已报废');setTimeout(()=>window.location.href='/',1200);}
+  else toast('操作失败',true);
+}
+
+function copySN(){
+  const sn=assetData?.serial_no;
+  if(!sn)return;
+  navigator.clipboard?.writeText(sn).then(()=>toast('已复制 SN')).catch(()=>{
+    const el=document.getElementById('a-sn');
+    const sel=window.getSelection();const range=document.createRange();
+    range.selectNodeContents(el);sel.removeAllRanges();sel.addRange(range);
+    toast('请长按复制');
+  });
+}
+
+async function saveUpdate(){
+  const btn=document.getElementById('save-btn');
+  btn.textContent='保存中…';btn.disabled=true;
+  const extra=document.getElementById('e-notes').value.trim();
+  const body={
+    name:assetData.name,category:assetData.category,sub_category:assetData.sub_category,
+    quantity:normalizeQuantity(assetData.quantity),
+    brand:assetData.brand,model:assetData.model,serial_no:assetData.serial_no,
+    purchase_date:assetData.purchase_date,purchase_price:assetData.purchase_price,
+    status:document.getElementById('e-status').value,
+    assigned_to:document.getElementById('e-owner').value.trim(),
+    location:document.getElementById('e-loc').value.trim(),
+    notes:(assetData.notes||'')+(extra?'\n[扫码 '+new Date().toLocaleDateString('zh-CN')+'] '+extra:''),
+  };
+  const res=await fetch('/api/assets/'+assetId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  btn.textContent='保存更新';btn.disabled=false;
+  if(res.ok){
+    toast('✓ 更新成功');
+    assetData={...assetData,...body};
+    renderAsset();
+  }else{
+    const d=await res.json();
+    toast(d.error||'保存失败',true);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
